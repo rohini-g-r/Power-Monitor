@@ -1,8 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>Power Monitor Dashboard</title>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -210,24 +212,35 @@ footer {
     </div>
   </div>
 
+  <!-- LIVE VALUES -->
+
   <div class="grid">
 
     <div class="card">
       <div class="icon">⚡</div>
       <div class="label">Voltage</div>
-      <div class="value"><span id="voltage">--</span> <span class="unit">V</span></div>
+      <div class="value">
+        <span id="voltage">--</span>
+        <span class="unit">V</span>
+      </div>
     </div>
 
     <div class="card">
       <div class="icon">🔌</div>
       <div class="label">Current</div>
-      <div class="value"><span id="current">--</span> <span class="unit">A</span></div>
+      <div class="value">
+        <span id="current">--</span>
+        <span class="unit">A</span>
+      </div>
     </div>
 
     <div class="card">
       <div class="icon">💡</div>
       <div class="label">Power</div>
-      <div class="value"><span id="power">--</span> <span class="unit">W</span></div>
+      <div class="value">
+        <span id="power">--</span>
+        <span class="unit">W</span>
+      </div>
     </div>
 
     <div class="card">
@@ -239,32 +252,47 @@ footer {
     <div class="card">
       <div class="icon">🔄</div>
       <div class="label">Frequency</div>
-      <div class="value"><span id="frequency">--</span> <span class="unit">Hz</span></div>
+      <div class="value">
+        <span id="frequency">--</span>
+        <span class="unit">Hz</span>
+      </div>
     </div>
 
     <div class="card">
       <div class="icon">🔋</div>
       <div class="label">Energy</div>
-      <div class="value"><span id="energy">--</span> <span class="unit">kWh</span></div>
+      <div class="value">
+        <span id="energy">--</span>
+        <span class="unit">kWh</span>
+      </div>
     </div>
 
   </div>
+
+  <!-- SYSTEM STATUS -->
 
   <h3 class="section-title">System Status</h3>
 
   <div class="card">
     <div class="label">Current operating condition</div>
-    <div class="value" id="faultStatus" style="font-size:22px">
+
+    <div class="value" id="faultStatus"
+         style="font-size:22px">
       WAITING FOR DATA
     </div>
-    <p style="color:#718096;margin-top:10px;font-size:13px" id="faultDescription">
+
+    <p style="color:#718096;margin-top:10px;font-size:13px"
+       id="faultDescription">
       Waiting for ThingSpeak readings.
     </p>
   </div>
 
+  <!-- GRAPHS -->
+
   <h3 class="section-title">Live Monitoring Graphs</h3>
 
   <div class="chart-grid">
+
     <div class="chart-card">
       <h3>Voltage (V)</h3>
       <canvas id="voltageChart"></canvas>
@@ -279,7 +307,10 @@ footer {
       <h3>Power (W)</h3>
       <canvas id="powerChart"></canvas>
     </div>
+
   </div>
+
+  <!-- CONNECTION INFORMATION -->
 
   <div class="info">
     <h3>Connection Information</h3>
@@ -298,106 +329,139 @@ footer {
 
 <script>
 
-// ---------- THINGSPEAK SETTINGS ----------
+// ========== THINGSPEAK SETTINGS ==========
 
 const CHANNEL_ID = "3583963";
 
-// Enter your ThingSpeak READ API KEY here.
-// Leave empty if your channel is public.
-const READ_API_KEY = "59NC1UL7HORGFEZ6
-";
+// Leave empty for a PUBLIC channel.
+// For a PRIVATE channel, enter your READ API key.
+const READ_API_KEY = "";
 
+// Construct valid ThingSpeak URL
 const API_URL =
-  https://api.thingspeak.com/channels/${CHANNEL_ID}/feeds.json? +
-  (READ_API_KEY ? api_key=${READ_API_KEY}& : "") +
+  `https://api.thingspeak.com/channels/${CHANNEL_ID}/feeds.json?` +
+  (READ_API_KEY
+    ? `api_key=${encodeURIComponent(READ_API_KEY)}&`
+    : "") +
   "results=15";
 
-// ---------- HTML ELEMENTS ----------
+// ========== HTML ELEMENTS ==========
 
 const $ = id => document.getElementById(id);
 
 $("channelDisplay").textContent = CHANNEL_ID;
 
-// ---------- CHART SETTINGS ----------
+// ========== CHART SETTINGS ==========
 
 function createChart(id,label) {
+
   return new Chart($(id), {
+
     type:"line",
+
     data:{
       labels:[],
+
       datasets:[{
         label:label,
         data:[],
         borderColor:"#2563eb",
         backgroundColor:"rgba(37,99,235,.10)",
         fill:true,
-        tension:.35
+        tension:.35,
+        spanGaps:false
       }]
     },
+
     options:{
       responsive:true,
       maintainAspectRatio:false,
       animation:false,
+
       scales:{
-        y:{beginAtZero:true}
+        y:{
+          beginAtZero:true
+        }
       }
     }
   });
 }
 
-const voltageChart = createChart("voltageChart","Voltage");
-const currentChart = createChart("currentChart","Current");
-const powerChart = createChart("powerChart","Power");
+const voltageChart =
+  createChart("voltageChart","Voltage");
 
-// ---------- UPDATE CHART ----------
+const currentChart =
+  createChart("currentChart","Current");
+
+const powerChart =
+  createChart("powerChart","Power");
+
+// ========== UPDATE CHART ==========
 
 function updateChart(chart,labels,values) {
+
   chart.data.labels = labels;
+
   chart.data.datasets[0].data = values;
+
   chart.update("none");
 }
 
-// ---------- FAULT STATUS ----------
+// ========== FAULT STATUS ==========
 
 function showStatus(state) {
 
   const status = $("faultStatus");
-  const badge = $("connection");
 
   const names = {
     0:"NORMAL",
     1:"HIGH VOLTAGE",
     2:"LOW VOLTAGE",
-    3:"OVER CURRENT",
-    4:"LOW CURRENT"
+    3:"OVER CURRENT"
   };
 
   const descriptions = {
     0:"System operating normally.",
     1:"High voltage condition detected.",
     2:"Low voltage condition detected.",
-    3:"Overcurrent condition detected.",
-    4:"Low current condition detected."
+    3:"Overcurrent condition detected."
   };
 
   const name = names[state] ?? "UNKNOWN STATUS";
 
   status.textContent = name;
+
   $("faultDescription").textContent =
     descriptions[state] ?? "Unknown fault state.";
 
-  const isFault = state !== 0;
-
-  badge.textContent = isFault ? "FAULT DETECTED" : "CONNECTED";
-  badge.className = isFault ? "status fault" : "status";
+  status.style.color =
+    state === 0 ? "#159957" : "#dc3545";
 }
 
-// ---------- GET THINGSPEAK DATA ----------
+// ========== CONNECTION STATUS ==========
+
+function setConnection(connected,message) {
+
+  const badge = $("connection");
+
+  badge.textContent =
+    connected ? "CONNECTED" : "CONNECTION ERROR";
+
+  badge.className =
+    connected ? "status" : "status fault";
+
+  $("connectionText").textContent = message;
+}
+
+// ========== GET THINGSPEAK DATA ==========
 
 async function getData() {
 
-  $("connection").textContent = "CONNECTING";
-  $("connection").className = "status wait";
+  const badge = $("connection");
+
+  badge.textContent = "CONNECTING";
+
+  badge.className = "status wait";
 
   try {
 
@@ -414,15 +478,16 @@ async function getData() {
     }
 
     const feeds = data.feeds;
+
     const latest = feeds[feeds.length - 1];
 
-    // Arduino mapping:
+    // Match Arduino field mapping:
     // Field 1 = Current
     // Field 2 = State
     // Field 3 = Voltage
     // Field 4 = Power
     // Field 5 = Power Factor
-    // Field 6 = Energy
+    // Field 6 = Energy (kWh)
     // Field 7 = Frequency
 
     const current = Number(latest.field1);
@@ -433,75 +498,113 @@ async function getData() {
     const energy = Number(latest.field6);
     const frequency = Number(latest.field7);
 
+    // Validate latest readings
+
+    const values = [
+      current, state, voltage,
+      power, pf, energy, frequency
+    ];
+
+    if (!values.every(Number.isFinite)) {
+      throw new Error("Incomplete or invalid sensor data");
+    }
+
+    if (!Number.isInteger(state) || state < 0 || state > 3) {
+      throw new Error("Invalid fault state");
+    }
+
+    // UPDATE LIVE VALUES
+
     $("current").textContent =
-      Number.isFinite(current) ? current.toFixed(2) : "--";
+      current.toFixed(2);
 
     $("voltage").textContent =
-      Number.isFinite(voltage) ? voltage.toFixed(1) : "--";
+      voltage.toFixed(1);
 
     $("power").textContent =
-      Number.isFinite(power) ? power.toFixed(1) : "--";
+      power.toFixed(1);
 
     $("pf").textContent =
-      Number.isFinite(pf) ? pf.toFixed(2) : "--";
+      pf.toFixed(2);
 
     $("energy").textContent =
-      Number.isFinite(energy) ? energy.toFixed(3) : "--";
+      energy.toFixed(3);
 
     $("frequency").textContent =
-      Number.isFinite(frequency) ? frequency.toFixed(1) : "--";
+      frequency.toFixed(1);
 
-    if (!Number.isFinite(state)) {
-      throw new Error("Fault state is missing");
-    }
+    // UPDATE FAULT STATUS
 
     showStatus(state);
 
-    const labels = feeds.map(feed =>
-      new Date(feed.created_at).toLocaleTimeString()
-    );
+    // GRAPH LABELS
+
+    const labels = feeds.map(feed => {
+
+      return new Date(feed.created_at)
+        .toLocaleTimeString();
+
+    });
+
+    // VOLTAGE GRAPH
 
     updateChart(
       voltageChart,
       labels,
-      feeds.map(f => f.field3 === null ? null : Number(f.field3))
+      feeds.map(f =>
+        f.field3 === null ? null : Number(f.field3)
+      )
     );
+
+    // CURRENT GRAPH
 
     updateChart(
       currentChart,
       labels,
-      feeds.map(f => f.field1 === null ? null : Number(f.field1))
+      feeds.map(f =>
+        f.field1 === null ? null : Number(f.field1)
+      )
     );
+
+    // POWER GRAPH
 
     updateChart(
       powerChart,
       labels,
-      feeds.map(f => f.field4 === null ? null : Number(f.field4))
+      feeds.map(f =>
+        f.field4 === null ? null : Number(f.field4)
+      )
     );
+
+    // LAST UPDATE TIME
 
     $("lastUpdate").textContent =
       new Date(latest.created_at).toLocaleString();
 
-    $("connectionText").textContent = "Connected successfully";
+    setConnection(true,"Connected successfully");
 
-  } catch(error) {
+  }
 
-    console.error(error);
+  catch(error) {
 
-    $("connection").textContent = "CONNECTION ERROR";
-    $("connection").className = "status fault";
+    console.error("ThingSpeak error:",error);
 
-    $("connectionText").textContent = error.message;
+    setConnection(false,error.message);
 
-    $("faultStatus").textContent = "DATA UNAVAILABLE";
+    $("faultStatus").textContent =
+      "DATA UNAVAILABLE";
+
     $("faultDescription").textContent =
-      "Check your ThingSpeak channel and API settings.";
+      "Check ThingSpeak channel, API key and internet connection.";
+
+    $("faultStatus").style.color = "#dc3545";
   }
 }
 
-// ---------- AUTOMATIC UPDATE ----------
+// ========== AUTOMATIC UPDATE ==========
 
 getData();
+
 setInterval(getData,20000);
 
 </script>
