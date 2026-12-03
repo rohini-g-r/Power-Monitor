@@ -268,10 +268,10 @@ async function getData() {
     const current = num(latest.field1);
     const state = num(latest.field2);
     const voltage = num(latest.field3);
-    const power = num(latest.field4);
-    const pf = num(latest.field5);
-    const energy = num(latest.field6);
-    const frequency = num(latest.field7);
+    const power = num(latest.field5);
+    const pf = num(latest.field6);
+    const energy = num(latest.field7);
+    const frequency = num(latest.field4);
 
     $("current").textContent = current.toFixed(2);
     $("voltage").textContent = voltage.toFixed(1);
@@ -289,7 +289,7 @@ async function getData() {
     const labels = recent.map(f => new Date(f.created_at).toLocaleTimeString());
     updateChart(voltageChart, labels, recent.map(f => num(f.field3)));
     updateChart(currentChart, labels, recent.map(f => num(f.field1)));
-    updateChart(powerChart, labels, recent.map(f => num(f.field4)));
+    updateChart(powerChart, labels, recent.map(f => num(f.field5)));
 
     $("lastUpdate").textContent = when.toLocaleString();
 
