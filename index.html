@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>Power Monitor Dashboard</title>
-
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <style>
@@ -18,7 +16,6 @@
   --primary:#2563eb;
   --green:#159957;
   --red:#dc3545;
-  --orange:#ed8b22;
 }
 
 * {
@@ -44,15 +41,8 @@ header {
   gap:12px;
 }
 
-header h1 {
-  font-size:23px;
-}
-
-header p {
-  color:#c7c6d4;
-  margin-top:6px;
-  font-size:13px;
-}
+header h1 {font-size:23px;}
+header p {color:#c7c6d4;margin-top:6px;font-size:13px;}
 
 .container {
   max-width:1200px;
@@ -101,7 +91,7 @@ header p {
   box-shadow:0 3px 15px rgba(0,0,0,.05);
 }
 
-.card .label {
+.label {
   color:var(--muted);
   font-size:14px;
   margin-bottom:14px;
@@ -167,10 +157,6 @@ button {
   cursor:pointer;
 }
 
-button:hover {
-  opacity:.85;
-}
-
 footer {
   text-align:center;
   color:var(--muted);
@@ -211,8 +197,6 @@ footer {
       <button onclick="getData()">Refresh</button>
     </div>
   </div>
-
-  <!-- LIVE VALUES -->
 
   <div class="grid">
 
@@ -269,8 +253,6 @@ footer {
 
   </div>
 
-  <!-- SYSTEM STATUS -->
-
   <h3 class="section-title">System Status</h3>
 
   <div class="card">
@@ -286,8 +268,6 @@ footer {
       Waiting for ThingSpeak readings.
     </p>
   </div>
-
-  <!-- GRAPHS -->
 
   <h3 class="section-title">Live Monitoring Graphs</h3>
 
@@ -310,11 +290,10 @@ footer {
 
   </div>
 
-  <!-- CONNECTION INFORMATION -->
-
   <div class="info">
     <h3>Connection Information</h3>
     <p>Device: Arduino UNO R3</p>
+    <p>Communication: SIM800L GSM</p>
     <p>Cloud: ThingSpeak</p>
     <p>Channel ID: <span id="channelDisplay"></span></p>
     <p>Refresh interval: 20 seconds</p>
@@ -329,15 +308,13 @@ footer {
 
 <script>
 
-// ========== THINGSPEAK SETTINGS ==========
+// THINGSPEAK SETTINGS
 
 const CHANNEL_ID = "3583963";
 
-// Leave empty for a PUBLIC channel.
-// For a PRIVATE channel, enter your READ API key.
-const READ_API_KEY = "59NC1UL7HORGFEZ6";
+// Your channel is public, so no read key is required.
+const READ_API_KEY = "";
 
-// Construct valid ThingSpeak URL
 const API_URL =
   `https://api.thingspeak.com/channels/${CHANNEL_ID}/feeds.json?` +
   (READ_API_KEY
@@ -345,23 +322,20 @@ const API_URL =
     : "") +
   "results=15";
 
-// ========== HTML ELEMENTS ==========
-
 const $ = id => document.getElementById(id);
 
 $("channelDisplay").textContent = CHANNEL_ID;
 
-// ========== CHART SETTINGS ==========
+
+// CHART CREATION
 
 function createChart(id,label) {
 
   return new Chart($(id), {
-
     type:"line",
 
     data:{
       labels:[],
-
       datasets:[{
         label:label,
         data:[],
@@ -377,41 +351,30 @@ function createChart(id,label) {
       responsive:true,
       maintainAspectRatio:false,
       animation:false,
-
       scales:{
-        y:{
-          beginAtZero:true
-        }
+        y:{beginAtZero:true}
       }
     }
   });
 }
 
-const voltageChart =
-  createChart("voltageChart","Voltage");
+const voltageChart = createChart("voltageChart","Voltage");
+const currentChart = createChart("currentChart","Current");
+const powerChart = createChart("powerChart","Power");
 
-const currentChart =
-  createChart("currentChart","Current");
 
-const powerChart =
-  createChart("powerChart","Power");
-
-// ========== UPDATE CHART ==========
+// UPDATE CHARTS
 
 function updateChart(chart,labels,values) {
-
   chart.data.labels = labels;
-
   chart.data.datasets[0].data = values;
-
   chart.update("none");
 }
 
-// ========== FAULT STATUS ==========
+
+// FAULT STATUS
 
 function showStatus(state) {
-
-  const status = $("faultStatus");
 
   const names = {
     0:"NORMAL",
@@ -427,18 +390,18 @@ function showStatus(state) {
     3:"Overcurrent condition detected."
   };
 
-  const name = names[state] ?? "UNKNOWN STATUS";
-
-  status.textContent = name;
+  $("faultStatus").textContent =
+    names[state] ?? "UNKNOWN STATUS";
 
   $("faultDescription").textContent =
     descriptions[state] ?? "Unknown fault state.";
 
-  status.style.color =
+  $("faultStatus").style.color =
     state === 0 ? "#159957" : "#dc3545";
 }
 
-// ========== CONNECTION STATUS ==========
+
+// CONNECTION STATUS
 
 function setConnection(connected,message) {
 
@@ -453,19 +416,19 @@ function setConnection(connected,message) {
   $("connectionText").textContent = message;
 }
 
-// ========== GET THINGSPEAK DATA ==========
+
+// GET THINGSPEAK DATA
 
 async function getData() {
 
-  const badge = $("connection");
-
-  badge.textContent = "CONNECTING";
-
-  badge.className = "status wait";
+  $("connection").textContent = "CONNECTING";
+  $("connection").className = "status wait";
 
   try {
 
-    const response = await fetch(API_URL);
+    const response = await fetch(API_URL, {
+      cache:"no-store"
+    });
 
     if (!response.ok) {
       throw new Error("HTTP error " + response.status);
@@ -478,16 +441,16 @@ async function getData() {
     }
 
     const feeds = data.feeds;
-
     const latest = feeds[feeds.length - 1];
 
-    // Match Arduino field mapping:
+    // EXACT ARDUINO GSM FIELD MAPPING
+    //
     // Field 1 = Current
-    // Field 2 = State
+    // Field 2 = Fault state
     // Field 3 = Voltage
     // Field 4 = Power
     // Field 5 = Power Factor
-    // Field 6 = Energy (kWh)
+    // Field 6 = Energy
     // Field 7 = Frequency
 
     const current = Number(latest.field1);
@@ -497,8 +460,6 @@ async function getData() {
     const pf = Number(latest.field5);
     const energy = Number(latest.field6);
     const frequency = Number(latest.field7);
-
-    // Validate latest readings
 
     const values = [
       current, state, voltage,
@@ -515,38 +476,24 @@ async function getData() {
 
     // UPDATE LIVE VALUES
 
-    $("current").textContent =
-      current.toFixed(2);
-
-    $("voltage").textContent =
-      voltage.toFixed(1);
-
-    $("power").textContent =
-      power.toFixed(1);
-
-    $("pf").textContent =
-      pf.toFixed(2);
-
-    $("energy").textContent =
-      energy.toFixed(3);
-
-    $("frequency").textContent =
-      frequency.toFixed(1);
-
-    // UPDATE FAULT STATUS
+    $("current").textContent = current.toFixed(2);
+    $("voltage").textContent = voltage.toFixed(1);
+    $("power").textContent = power.toFixed(1);
+    $("pf").textContent = pf.toFixed(2);
+    $("energy").textContent = energy.toFixed(3);
+    $("frequency").textContent = frequency.toFixed(1);
 
     showStatus(state);
 
+
     // GRAPH LABELS
 
-    const labels = feeds.map(feed => {
+    const labels = feeds.map(feed =>
+      new Date(feed.created_at).toLocaleTimeString()
+    );
 
-      return new Date(feed.created_at)
-        .toLocaleTimeString();
 
-    });
-
-    // VOLTAGE GRAPH
+    // VOLTAGE GRAPH - FIELD 3
 
     updateChart(
       voltageChart,
@@ -556,7 +503,8 @@ async function getData() {
       )
     );
 
-    // CURRENT GRAPH
+
+    // CURRENT GRAPH - FIELD 1
 
     updateChart(
       currentChart,
@@ -566,7 +514,8 @@ async function getData() {
       )
     );
 
-    // POWER GRAPH
+
+    // POWER GRAPH - FIELD 4
 
     updateChart(
       powerChart,
@@ -576,7 +525,8 @@ async function getData() {
       )
     );
 
-    // LAST UPDATE TIME
+
+    // LAST UPDATE
 
     $("lastUpdate").textContent =
       new Date(latest.created_at).toLocaleString();
@@ -591,17 +541,17 @@ async function getData() {
 
     setConnection(false,error.message);
 
-    $("faultStatus").textContent =
-      "DATA UNAVAILABLE";
+    $("faultStatus").textContent = "DATA UNAVAILABLE";
 
     $("faultDescription").textContent =
-      "Check ThingSpeak channel, API key and internet connection.";
+      "Check ThingSpeak channel, internet and uploaded data.";
 
     $("faultStatus").style.color = "#dc3545";
   }
 }
 
-// ========== AUTOMATIC UPDATE ==========
+
+// AUTOMATIC UPDATE EVERY 20 SECONDS
 
 getData();
 
