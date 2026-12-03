@@ -3,9 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>Power Monitor Dashboard</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
 <style>
 :root {
@@ -17,157 +16,56 @@
   --green:#159957;
   --red:#dc3545;
 }
-
-* {
-  box-sizing:border-box;
-  margin:0;
-  padding:0;
-}
-
-body {
-  font-family:Arial,sans-serif;
-  background:var(--bg);
-  color:var(--text);
-}
-
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:Arial,sans-serif; background:var(--bg); color:var(--text); }
 header {
-  background:#0c0521;
-  color:white;
-  padding:22px 5%;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  flex-wrap:wrap;
-  gap:12px;
+  background:#0c0521; color:white; padding:22px 5%;
+  display:flex; justify-content:space-between; align-items:center;
+  flex-wrap:wrap; gap:12px;
 }
-
-header h1 {font-size:23px;}
-header p {color:#c7c6d4;margin-top:6px;font-size:13px;}
-
-.container {
-  max-width:1200px;
-  margin:auto;
-  padding:25px 18px;
-}
-
+header h1 { font-size:23px; }
+header p { color:#c7c6d4; margin-top:6px; font-size:13px; }
+.container { max-width:1200px; margin:auto; padding:25px 18px; }
 .topbar {
-  display:flex;
-  justify-content:space-between;
-  flex-wrap:wrap;
-  gap:12px;
-  margin-bottom:20px;
-  align-items:center;
+  display:flex; justify-content:space-between; flex-wrap:wrap;
+  gap:12px; margin-bottom:20px; align-items:center;
 }
-
 .status {
-  padding:9px 16px;
-  border-radius:20px;
-  background:#e5f7ed;
-  color:var(--green);
-  font-weight:bold;
-  font-size:13px;
+  padding:9px 16px; border-radius:20px; background:#e5f7ed;
+  color:var(--green); font-weight:bold; font-size:13px;
 }
-
-.status.fault {
-  background:#ffe5e5;
-  color:var(--red);
-}
-
-.status.wait {
-  background:#fff2d9;
-  color:#a36b00;
-}
-
+.status.fault { background:#ffe5e5; color:var(--red); }
+.status.wait { background:#fff2d9; color:#a36b00; }
 .grid {
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
-  gap:18px;
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:18px;
 }
-
 .card {
-  background:var(--card);
-  border-radius:14px;
-  padding:22px;
+  background:var(--card); border-radius:14px; padding:22px;
   box-shadow:0 3px 15px rgba(0,0,0,.05);
 }
-
-.label {
-  color:var(--muted);
-  font-size:14px;
-  margin-bottom:14px;
-}
-
-.value {
-  font-size:29px;
-  font-weight:bold;
-}
-
-.unit {
-  font-size:14px;
-  color:var(--muted);
-}
-
-.icon {
-  font-size:23px;
-  margin-bottom:14px;
-}
-
-.section-title {
-  margin:28px 0 15px;
-  font-size:19px;
-}
-
+.label { color:var(--muted); font-size:14px; margin-bottom:14px; }
+.value { font-size:29px; font-weight:bold; }
+.unit { font-size:14px; color:var(--muted); }
+.icon { font-size:23px; margin-bottom:14px; }
+.section-title { margin:28px 0 15px; font-size:19px; }
 .chart-grid {
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
-  gap:18px;
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:18px;
 }
-
 .chart-card {
-  background:white;
-  padding:20px;
-  border-radius:14px;
-  min-width:0;
-  height:300px;
+  background:white; padding:20px; border-radius:14px; min-width:0; height:300px;
 }
-
-.chart-card canvas {
-  max-height:230px;
-}
-
-.info {
-  margin-top:20px;
-  background:white;
-  padding:20px;
-  border-radius:14px;
-}
-
-.info p {
-  margin:10px 0;
-  color:var(--muted);
-  font-size:14px;
-}
-
+.chart-card canvas { max-height:230px; }
+.info { margin-top:20px; background:white; padding:20px; border-radius:14px; }
+.info p { margin:10px 0; color:var(--muted); font-size:14px; }
 button {
-  border:none;
-  background:var(--primary);
-  color:white;
-  padding:10px 17px;
-  border-radius:8px;
-  cursor:pointer;
+  border:none; background:var(--primary); color:white;
+  padding:10px 17px; border-radius:8px; cursor:pointer;
 }
-
-footer {
-  text-align:center;
-  color:var(--muted);
-  padding:25px;
-  font-size:13px;
-}
-
+footer { text-align:center; color:var(--muted); padding:25px; font-size:13px; }
 @media(max-width:500px) {
-  header h1 {font-size:19px;}
-  .value {font-size:25px;}
-  .container {padding:18px 12px;}
+  header h1 { font-size:19px; }
+  .value { font-size:25px; }
+  .container { padding:18px 12px; }
 }
 </style>
 </head>
@@ -191,7 +89,6 @@ footer {
         Last update: <span id="lastUpdate">Waiting...</span>
       </p>
     </div>
-
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
       <span class="status wait" id="connection">CONNECTING</span>
       <button onclick="getData()">Refresh</button>
@@ -199,72 +96,26 @@ footer {
   </div>
 
   <div class="grid">
-
-    <div class="card">
-      <div class="icon">⚡</div>
-      <div class="label">Voltage</div>
-      <div class="value">
-        <span id="voltage">--</span>
-        <span class="unit">V</span>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="icon">🔌</div>
-      <div class="label">Current</div>
-      <div class="value">
-        <span id="current">--</span>
-        <span class="unit">A</span>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="icon">💡</div>
-      <div class="label">Power</div>
-      <div class="value">
-        <span id="power">--</span>
-        <span class="unit">W</span>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="icon">📈</div>
-      <div class="label">Power Factor</div>
-      <div class="value" id="pf">--</div>
-    </div>
-
-    <div class="card">
-      <div class="icon">🔄</div>
-      <div class="label">Frequency</div>
-      <div class="value">
-        <span id="frequency">--</span>
-        <span class="unit">Hz</span>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="icon">🔋</div>
-      <div class="label">Energy</div>
-      <div class="value">
-        <span id="energy">--</span>
-        <span class="unit">kWh</span>
-      </div>
-    </div>
-
+    <div class="card"><div class="icon">⚡</div><div class="label">Voltage</div>
+      <div class="value"><span id="voltage">--</span> <span class="unit">V</span></div></div>
+    <div class="card"><div class="icon">🔌</div><div class="label">Current</div>
+      <div class="value"><span id="current">--</span> <span class="unit">A</span></div></div>
+    <div class="card"><div class="icon">💡</div><div class="label">Power</div>
+      <div class="value"><span id="power">--</span> <span class="unit">W</span></div></div>
+    <div class="card"><div class="icon">📈</div><div class="label">Power Factor</div>
+      <div class="value" id="pf">--</div></div>
+    <div class="card"><div class="icon">🔄</div><div class="label">Frequency</div>
+      <div class="value"><span id="frequency">--</span> <span class="unit">Hz</span></div></div>
+    <div class="card"><div class="icon">🔋</div><div class="label">Energy</div>
+      <div class="value"><span id="energy">--</span> <span class="unit">kWh</span></div></div>
   </div>
 
   <h3 class="section-title">System Status</h3>
 
   <div class="card">
     <div class="label">Current operating condition</div>
-
-    <div class="value" id="faultStatus"
-         style="font-size:22px">
-      WAITING FOR DATA
-    </div>
-
-    <p style="color:#718096;margin-top:10px;font-size:13px"
-       id="faultDescription">
+    <div class="value" id="faultStatus" style="font-size:22px">WAITING FOR DATA</div>
+    <p style="color:#718096;margin-top:10px;font-size:13px" id="faultDescription">
       Waiting for ThingSpeak readings.
     </p>
   </div>
@@ -272,22 +123,9 @@ footer {
   <h3 class="section-title">Live Monitoring Graphs</h3>
 
   <div class="chart-grid">
-
-    <div class="chart-card">
-      <h3>Voltage (V)</h3>
-      <canvas id="voltageChart"></canvas>
-    </div>
-
-    <div class="chart-card">
-      <h3>Current (A)</h3>
-      <canvas id="currentChart"></canvas>
-    </div>
-
-    <div class="chart-card">
-      <h3>Power (W)</h3>
-      <canvas id="powerChart"></canvas>
-    </div>
-
+    <div class="chart-card"><h3>Voltage (V)</h3><canvas id="voltageChart"></canvas></div>
+    <div class="chart-card"><h3>Current (A)</h3><canvas id="currentChart"></canvas></div>
+    <div class="chart-card"><h3>Power (W)</h3><canvas id="powerChart"></canvas></div>
   </div>
 
   <div class="info">
@@ -296,185 +134,144 @@ footer {
     <p>Communication: SIM800L GSM</p>
     <p>Cloud: ThingSpeak</p>
     <p>Channel ID: <span id="channelDisplay"></span></p>
-    <p>Refresh interval: 20 seconds</p>
+    <p>Limits: high voltage above 230 V, low voltage below 180 V, over current above 10.2 A</p>
+    <p>Refresh interval: 15 seconds</p>
     <p>Connection: <span id="connectionText">Waiting...</span></p>
   </div>
 
 </div>
 
-<footer>
-  Power Monitor | Smart Electrical Monitoring System
-</footer>
+<footer>Power Monitor | Smart Electrical Monitoring System</footer>
 
 <script>
-
-// THINGSPEAK SETTINGS
-
 const CHANNEL_ID = "3583963";
-
-// Your channel is public, so no read key is required.
-const READ_API_KEY = "59NC1UL7HORGFEZ6";
+const READ_API_KEY = "59NC1UL7HORGFEZ6";        // channel is public, so no read key is needed
+const POLL_MS = 15000;
+const STALE_MS = 120000;        // older than 2 minutes = not live
 
 const API_URL =
   `https://api.thingspeak.com/channels/${CHANNEL_ID}/feeds.json?` +
-  (READ_API_KEY
-    ? `api_key=${encodeURIComponent(READ_API_KEY)}&`
-    : "") +
-  "results=15";
+  (READ_API_KEY ? `api_key=${encodeURIComponent(READ_API_KEY)}&` : "") +
+  "results=40";
 
 const $ = id => document.getElementById(id);
-
 $("channelDisplay").textContent = CHANNEL_ID;
 
+// empty fields must not become 0
+function num(x) {
+  return (x === null || x === undefined || x === "") ? NaN : Number(x);
+}
+function complete(f) {
+  return [f.field1, f.field2, f.field3, f.field4, f.field5, f.field6, f.field7]
+    .every(v => Number.isFinite(num(v)));
+}
 
-// CHART CREATION
-
-function createChart(id,label) {
-
+function createChart(id, label) {
   return new Chart($(id), {
-    type:"line",
-
-    data:{
-      labels:[],
-      datasets:[{
-        label:label,
-        data:[],
-        borderColor:"#2563eb",
-        backgroundColor:"rgba(37,99,235,.10)",
-        fill:true,
-        tension:.35,
-        spanGaps:false
+    type: "line",
+    data: {
+      labels: [],
+      datasets: [{
+        label: label,
+        data: [],
+        borderColor: "#2563eb",
+        backgroundColor: "rgba(37,99,235,.10)",
+        fill: true,
+        tension: .35,
+        spanGaps: false
       }]
     },
-
-    options:{
-      responsive:true,
-      maintainAspectRatio:false,
-      animation:false,
-      scales:{
-        y:{beginAtZero:true}
-      }
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: false,
+      scales: { y: { beginAtZero: true } }
     }
   });
 }
 
-const voltageChart = createChart("voltageChart","Voltage");
-const currentChart = createChart("currentChart","Current");
-const powerChart = createChart("powerChart","Power");
+const voltageChart = createChart("voltageChart", "Voltage");
+const currentChart = createChart("currentChart", "Current");
+const powerChart = createChart("powerChart", "Power");
 
-
-// UPDATE CHARTS
-
-function updateChart(chart,labels,values) {
+function updateChart(chart, labels, values) {
   chart.data.labels = labels;
   chart.data.datasets[0].data = values;
   chart.update("none");
 }
 
-
-// FAULT STATUS
-
-function showStatus(state) {
-
+function showStatus(state, stale) {
   const names = {
-    0:"NORMAL",
-    1:"HIGH VOLTAGE",
-    2:"LOW VOLTAGE",
-    3:"OVER CURRENT"
+    0: "NORMAL",
+    1: "HIGH VOLTAGE",
+    2: "LOW VOLTAGE",
+    3: "OVER CURRENT",
+    4: "LOW CURRENT"
   };
-
   const descriptions = {
-    0:"System operating normally.",
-    1:"High voltage condition detected.",
-    2:"Low voltage condition detected.",
-    3:"Overcurrent condition detected."
+    0: "System operating normally.",
+    1: "High voltage detected. The load is cut off.",
+    2: "Low voltage condition detected.",
+    3: "Over current detected. The load is cut off.",
+    4: "Low current condition detected."
   };
 
-  $("faultStatus").textContent =
-    names[state] ?? "UNKNOWN STATUS";
+  let name = names[state] ?? "UNKNOWN STATUS";
+  let desc = descriptions[state] ?? "Unknown state.";
+  $("faultStatus").style.color = state === 0 ? "#159957" : "#dc3545";
 
-  $("faultDescription").textContent =
-    descriptions[state] ?? "Unknown fault state.";
-
-  $("faultStatus").style.color =
-    state === 0 ? "#159957" : "#dc3545";
+  if (stale) {
+    name += " (LAST KNOWN)";
+    desc = "No new reading for over 2 minutes. This is the last reading received. " + desc;
+    $("faultStatus").style.color = "#a36b00";
+  }
+  $("faultStatus").textContent = name;
+  $("faultDescription").textContent = desc;
 }
 
-
-// CONNECTION STATUS
-
-function setConnection(connected,message) {
-
+function setConnection(mode, message) {
   const badge = $("connection");
-
-  badge.textContent =
-    connected ? "CONNECTED" : "CONNECTION ERROR";
-
-  badge.className =
-    connected ? "status" : "status fault";
-
+  if (mode === "ok") {
+    badge.textContent = "LIVE";
+    badge.className = "status";
+  } else if (mode === "stale") {
+    badge.textContent = "NO RECENT DATA";
+    badge.className = "status wait";
+  } else {
+    badge.textContent = "CONNECTION ERROR";
+    badge.className = "status fault";
+  }
   $("connectionText").textContent = message;
 }
 
-
-// GET THINGSPEAK DATA
-
 async function getData() {
-
   $("connection").textContent = "CONNECTING";
   $("connection").className = "status wait";
 
   try {
-
-    const response = await fetch(API_URL, {
-      cache:"no-store"
-    });
-
-    if (!response.ok) {
-      throw new Error("HTTP error " + response.status);
-    }
+    const response = await fetch(API_URL, { cache: "no-store" });
+    if (!response.ok) throw new Error("HTTP error " + response.status);
 
     const data = await response.json();
-
     if (!data.feeds || data.feeds.length === 0) {
       throw new Error("No channel data found");
     }
 
-    const feeds = data.feeds;
-    const latest = feeds[feeds.length - 1];
-
-    // EXACT ARDUINO GSM FIELD MAPPING
-    //
-    // Field 1 = Current
-    // Field 2 = Fault state
-    // Field 3 = Voltage
-    // Field 4 = Power
-    // Field 5 = Power Factor
-    // Field 6 = Energy
-    // Field 7 = Frequency
-
-    const current = Number(latest.field1);
-    const state = Number(latest.field2);
-    const voltage = Number(latest.field3);
-    const power = Number(latest.field4);
-    const pf = Number(latest.field5);
-    const energy = Number(latest.field6);
-    const frequency = Number(latest.field7);
-
-    const values = [
-      current, state, voltage,
-      power, pf, energy, frequency
-    ];
-
-    if (!values.every(Number.isFinite)) {
-      throw new Error("Incomplete or invalid sensor data");
+    const good = data.feeds.filter(complete);
+    if (good.length === 0) {
+      throw new Error("No complete reading from the Arduino yet");
     }
 
-    if (!Number.isInteger(state) || state < 0 || state > 3) {
-      throw new Error("Invalid fault state");
-    }
+    const latest = good[good.length - 1];
 
-    // UPDATE LIVE VALUES
+    // Field 1 current, 2 state, 3 voltage, 4 power, 5 power factor, 6 energy, 7 frequency
+    const current = num(latest.field1);
+    const state = num(latest.field2);
+    const voltage = num(latest.field3);
+    const power = num(latest.field4);
+    const pf = num(latest.field5);
+    const energy = num(latest.field6);
+    const frequency = num(latest.field7);
 
     $("current").textContent = current.toFixed(2);
     $("voltage").textContent = voltage.toFixed(1);
@@ -483,80 +280,37 @@ async function getData() {
     $("energy").textContent = energy.toFixed(3);
     $("frequency").textContent = frequency.toFixed(1);
 
-    showStatus(state);
+    const when = new Date(latest.created_at);
+    const stale = (Date.now() - when.getTime()) > STALE_MS;
 
+    showStatus(state, stale);
 
-    // GRAPH LABELS
+    const recent = good.slice(-15);
+    const labels = recent.map(f => new Date(f.created_at).toLocaleTimeString());
+    updateChart(voltageChart, labels, recent.map(f => num(f.field3)));
+    updateChart(currentChart, labels, recent.map(f => num(f.field1)));
+    updateChart(powerChart, labels, recent.map(f => num(f.field4)));
 
-    const labels = feeds.map(feed =>
-      new Date(feed.created_at).toLocaleTimeString()
-    );
+    $("lastUpdate").textContent = when.toLocaleString();
 
-
-    // VOLTAGE GRAPH - FIELD 3
-
-    updateChart(
-      voltageChart,
-      labels,
-      feeds.map(f =>
-        f.field3 === null ? null : Number(f.field3)
-      )
-    );
-
-
-    // CURRENT GRAPH - FIELD 1
-
-    updateChart(
-      currentChart,
-      labels,
-      feeds.map(f =>
-        f.field1 === null ? null : Number(f.field1)
-      )
-    );
-
-
-    // POWER GRAPH - FIELD 4
-
-    updateChart(
-      powerChart,
-      labels,
-      feeds.map(f =>
-        f.field4 === null ? null : Number(f.field4)
-      )
-    );
-
-
-    // LAST UPDATE
-
-    $("lastUpdate").textContent =
-      new Date(latest.created_at).toLocaleString();
-
-    setConnection(true,"Connected successfully");
-
+    if (stale) {
+      setConnection("stale", "Connected to ThingSpeak, but the Arduino has not sent data recently");
+    } else {
+      setConnection("ok", "Receiving live data");
+    }
   }
-
-  catch(error) {
-
-    console.error("ThingSpeak error:",error);
-
-    setConnection(false,error.message);
-
+  catch (error) {
+    console.error("ThingSpeak error:", error);
+    setConnection("error", error.message);
     $("faultStatus").textContent = "DATA UNAVAILABLE";
-
-    $("faultDescription").textContent =
-      "Check ThingSpeak channel, internet and uploaded data.";
-
     $("faultStatus").style.color = "#dc3545";
+    $("faultDescription").textContent =
+      "Check the ThingSpeak channel, your internet and the uploaded data.";
   }
 }
 
-
-// AUTOMATIC UPDATE EVERY 20 SECONDS
-
 getData();
-
-setInterval(getData,20000);
-
+setInterval(getData, POLL_MS);
 </script>
 
 </body>
